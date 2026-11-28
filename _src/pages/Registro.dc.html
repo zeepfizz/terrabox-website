@@ -11,7 +11,7 @@
 </helmet>
 <dc-import name="Site-Header" wa-page="Registro"></dc-import>
 <main id="main" tabindex="-1">
-  <section class="phero phero--compact" aria-labelledby="h1">
+  <section class="phero phero--compact phero--task" aria-labelledby="h1">
     <div class="wrap phero__grid">
       <nav class="phero__crumb" aria-label="Ruta de navegación"><a href="Inicio.dc.html">Inicio</a> / <span aria-current="page">Registro</span></nav>
       <h1 id="h1" class="display">Abre tu casillero.</h1>
@@ -59,14 +59,10 @@
 {
  "fields": [
   {"name": "nombre", "label": "Nombre completo", "required": true, "autocomplete": "name", "full": true},
-  {"name": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email"},
   {"name": "whatsapp", "label": "WhatsApp", "type": "tel", "required": true, "autocomplete": "tel", "hint": "Te enviamos tu dirección también por aquí."},
-  {"name": "pais", "label": "País", "type": "select", "required": true, "options": "@countries", "autocomplete": "country-name"},
+  {"name": "email", "label": "Email", "type": "email", "required": true, "autocomplete": "email"},
   {"name": "ciudad", "label": "Ciudad", "required": true, "autocomplete": "address-level2", "placeholder": "Por ejemplo: Medellín"},
-  {"name": "direccion", "label": "Dirección", "required": true, "autocomplete": "street-address", "full": true, "placeholder": "Calle, número, apartamento o barrio", "hint": "A esta dirección llevamos tus paquetes."},
-  {"name": "uso", "label": "¿Para qué usarás tu casillero?", "type": "radio", "required": true, "options": ["Para mí", "Para mi negocio"]},
-  {"name": "terms", "short": "Términos y condiciones", "label": "He leído y acepto los", "type": "check", "required": true, "linkHref": "Legal-Terminos.dc.html", "linkLabel": "Términos y condiciones", "labelEnd": " de TerraBox Cargo."},
-  {"name": "consent", "short": "Tratamiento de datos", "label": "Autorizo a TerraBox Cargo a tratar mis datos para abrir y administrar mi casillero, gestionar mis envíos y prestarme soporte, según la", "type": "check", "required": true, "linkHref": "Legal-Datos.dc.html", "linkLabel": "Política de tratamiento de datos personales", "labelEnd": "."}
+  {"name": "terms", "short": "Términos y tratamiento de datos", "label": "Acepto los", "type": "check", "required": true, "also": "consent", "linkHref": "Legal-Terminos.dc.html", "linkLabel": "Términos y condiciones", "labelEnd": " y autorizo el tratamiento de mis datos según la ", "link2Href": "Legal-Datos.dc.html", "link2Label": "Política de datos personales", "labelEnd2": "."}
  ],
  "initial": {"whatsapp": "+57 ", "pais": "Colombia"}
 }

@@ -37,7 +37,7 @@
       tSel.innerHTML = Object.entries(d.types).map(([k, r]) => '<option value="' + k + '">' + esc(r.label) + '</option>').join('');
       tSel.value = d.types[keep] ? keep : (d.types[p.get('tipo')] ? p.get('tipo') : Object.keys(d.types)[0]);
       tSel.closest('.caja__field').hidden = Object.keys(d.types).length < 2;
-      $('mode').textContent = 'Envío ' + d.mode.toLowerCase() + '.';
+      $('mode').textContent = (d.mode === 'Aérea' ? 'Por avión' : 'Por tierra') + '.';
       $('valor-hint').textContent = d.taxFree ? 'Hasta US$' + P.taxFreeUpTo + ' por caja: cero pago de impuestos.' : 'Lo usamos para la guía y la aduana.';
       $('includes').textContent = d.taxFree ? 'Incluye seguro y transporte nacional a ciudades principales.' : 'Entrega a domicilio en ' + d.name + '.';
     }
@@ -65,14 +65,24 @@
       if (!raw) return blank('Escribe el peso para ver tu precio.');
       const w = num(raw);
       const q = TB.quote(w, vIn.value.trim() === '' ? '' : num(vIn.value), dSel.value, tSel.value);
-      if (!q.ok) { wIn.setAttribute('aria-invalid', 'true'); return blank(q.error, true); }
+      if (!q.ok) {
+        wIn.setAttribute('aria-invalid', 'true');
+        blank(q.error, true);
+        if (/WhatsApp\.$/.test(q.error)) {
+          const href = TB.wa('Hola, quiero cotizar un envío de ' + wIn.value.trim() + ' lb a ' + P.destinations[dSel.value].name + '.');
+          out.billed.innerHTML = esc(q.error.replace(/escríbenos por WhatsApp\.$/, '')) + '<a href="' + esc(href) + '" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.';
+        }
+        return;
+      }
       const money = TB.money(q.price);
       const notes = [];
       if (P.roundUp && q.billedLb !== w && w >= P.minLb) notes.push('redondeamos a la libra siguiente');
-      if (q.minApplied) notes.push('cobro mínimo');
       if (q.insurance) notes.push('incluye ' + TB.money(q.insurance) + ' de seguro');
       out.price.textContent = money;
-      out.billed.textContent = (q.fixed ? 'Precio por envío · ' + lb(q.billedLb) : 'Peso cobrado: ' + lb(q.billedLb)) + (notes.length ? ' (' + notes.join(', ') + ')' : '');
+      const rt = P.destinations[dSel.value].types[tSel.value];
+      const covered = rt.perLb && rt.min ? Math.floor(rt.min / rt.perLb + 1e-9) : q.billedLb;
+      const base = q.minApplied ? 'Tu caja pesa ' + lb(w) + '. Pagas la tarifa base, que cubre hasta ' + lb(covered) + '.' : (q.fixed ? 'Precio por envío · ' + lb(q.billedLb) : 'Peso cobrado: ' + lb(q.billedLb));
+      out.billed.textContent = base + (notes.length ? ' (' + notes.join(', ') + ')' : '');
       out.tax.hidden = q.taxFree === null;
       if (q.taxFree !== null) {
         out.tax.classList.toggle('is-warn', !q.taxFree);

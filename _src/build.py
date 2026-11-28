@@ -294,7 +294,8 @@ NAV = [
 ]
 NAV_HOME = {'como': '#ruta', 'contacto': '#contacto'}
 NAV_MORE = [('Casillero virtual', 'Casillero-Virtual'), ('Preguntas frecuentes', 'Ayuda'), ('Consolidación', 'Consolidacion'),
-            ('Compramos por ti', 'Compramos-Por-Ti'), ('Negocios y revendedores', 'Negocios'), ('Carga aérea y marítima', 'Carga')]
+            ('Compramos por ti', 'Compramos-Por-Ti'), ('Negocios y revendedores', 'Negocios'), ('Carga aérea y marítima', 'Carga'),
+            ('Aduana e impuestos', 'Aduana-Impuestos'), ('Envíos a Colombia', 'Envios-Colombia'), ('Tiendas recomendadas', 'Tiendas')]
 
 ARROW = '<i data-icon="arrow-right" class="btn__arrow"></i>'
 WA_ICON = '<i data-icon="message-circle"></i>'
@@ -524,6 +525,8 @@ PAGE_TPL = '''<!DOCTYPE html>
 <meta property="og:site_name" content="{site}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://terraboxcargo.com/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#15369c">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/logo-symbol.svg">
@@ -576,6 +579,8 @@ def build_page(path):
     out = PAGE_TPL.format(title=esc(html.unescape(title)), desc=esc(html.unescape(desc_m.group(1))) if desc_m else '',
                           site=SITE_NAME, body_class=body_class, head_extra=head_extra, body=body, scripts=scripts)
     out = inline_icons(hover_classes(rewrite_links(out)))
+    if name == '404':
+        out = re.sub(r'(href|src)="(?!https?:|mailto:|tel:|#|/)', lambda m: m.group(1) + '="/', out)
     leftover = re.findall(r'\{\{.*?\}\}|<sc-|<dc-import|<x-import|style-hover', out)
     if leftover:
         raise ValueError(f'{name}: unrendered template code: {leftover[:5]}')

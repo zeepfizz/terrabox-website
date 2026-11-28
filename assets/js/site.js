@@ -236,7 +236,8 @@
         inner = '<label class="lf-check"><input id="' + id + '" type="checkbox" aria-describedby="' + d + '"' +
           (f.required ? ' required' : '') + '><span>' + esc(f.label) +
           (f.linkHref ? ' <a href="' + esc(f.linkHref) + '" target="_blank" rel="noopener">' + esc(f.linkLabel) + '</a>' : '') +
-          esc(f.labelEnd || '') + '</span></label>' + hint;
+          esc(f.labelEnd || '') +
+          (f.link2Href ? ' <a href="' + esc(f.link2Href) + '" target="_blank" rel="noopener">' + esc(f.link2Label) + '</a>' + esc(f.labelEnd2 || '') : '') + '</span></label>' + hint;
       } else if (t === 'file') {
         inner = '<label for="' + id + '" class="tb-label">' + label + '</label><input id="' + id + '" type="file" accept="' + esc(f.accept || '') + '" aria-describedby="' + d + '" class="lf-file">' + hint;
       }
@@ -292,6 +293,7 @@
 
     function setVal(f, val) {
       v[f.name] = val;
+      if (f.also) v[f.also] = val; // one checkbox can stand for two acceptances (e.g. terms + data consent)
       if (errs[f.name] !== undefined && touched[f.name]) errs[f.name] = validate(f);
       fields.forEach(o => { if (o.showIf && o.showIf.field === f.name) paint(o); });
       paint(f);

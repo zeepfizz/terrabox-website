@@ -101,7 +101,7 @@ h3{font-size:var(--fs-statement);font-weight:600;letter-spacing:-.015em;line-hei
 .tb-btn--outline:hover:not(:disabled){background:#e1e5ee}
 
 /* ------------------------------------------------ form fields (2px ink border, square) */
-.tb-label{font:600 17px/1.3 var(--font-sans);color:var(--ink)}
+.tb-label{font:600 var(--fs-body)/1.3 var(--font-sans);color:var(--ink)}
 .tb-hint{font:400 var(--fs-small)/1.4 var(--font-sans);color:var(--ink-soft)}
 .tb-hint.is-error{color:#b42318}
 .tb-input{height:56px;padding:0 16px;border:2px solid var(--ink);border-radius:0;background:#fff}
@@ -149,7 +149,7 @@ textarea.lf-control{height:auto;min-height:160px;padding:14px 16px;font-size:var
 .mnav__link.is-current,.mnav__link:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
 .mnav__group{margin-top:16px}
 .mnav__more{width:100%;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0;border:0;background:none;font:600 var(--fs-body)/1.2 var(--font-sans);color:var(--ink);text-align:left;cursor:pointer}
-.mnav__more .m-sign{font:400 28px/1 var(--font-sans)}
+.mnav__more .m-sign{font:400 var(--fs-statement)/1 var(--font-sans)}
 .mnav__sub{flex-direction:column;padding-bottom:8px}
 .mnav__sublink{display:flex;align-items:center;min-height:44px;font:400 var(--fs-body)/1.3 var(--font-sans);color:var(--ink);text-decoration:none}
 .mnav__sublink:hover{color:var(--ink);text-decoration:underline}
@@ -195,7 +195,7 @@ textarea.lf-control{height:auto;min-height:160px;padding:14px 16px;font-size:var
 .cookie,.cookie-status{position:fixed;left:16px;right:16px;bottom:16px;z-index:250;max-width:560px;margin:0 auto;background:#fff;color:var(--ink);box-shadow:0 16px 48px rgba(10,26,77,.26);padding:24px;font-size:var(--fs-small);line-height:1.5}
 .cookie{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 32px);overflow:auto}
 .cookie__view{display:grid;gap:12px}
-.cookie__view h2{font-size:1.125rem}
+.cookie__view h2{font-size:var(--fs-body)}
 .cookie__types{display:grid;gap:4px;margin:0}
 .cookie__types dt:not(:first-child){margin-top:8px}
 .cookie__types dd{margin:0}
@@ -273,9 +273,9 @@ textarea.lf-control{height:auto;min-height:160px;padding:14px 16px;font-size:var
 .caja__svg{display:block;width:100%;max-width:300px;height:auto;overflow:visible}
 @media (min-width:600px){.caja__svg{max-width:460px}}
 .caja__box{transform-box:fill-box;transform-origin:50% 100%;transform:scale(var(--s,.8));transition:transform .24s ease}
-.caja__l-price{font:700 56px/1 var(--font-sans);letter-spacing:-.02em;fill:var(--ink);font-variant-numeric:tabular-nums}
-.caja__l-lb{font:600 28px/1 var(--font-sans);fill:var(--ink);font-variant-numeric:tabular-nums}
-.caja__l-tax{font:600 20px/1 var(--font-sans);fill:var(--field)}
+.caja__l-price{font:700 58px/1 var(--font-sans);letter-spacing:-.02em;fill:var(--ink);font-variant-numeric:tabular-nums}
+.caja__l-lb{font:600 30px/1 var(--font-sans);fill:var(--ink);font-variant-numeric:tabular-nums}
+.caja__l-tax{display:none}
 .caja__out{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .caja__live{display:flex;flex-direction:column;gap:6px}
 .caja__price{font-size:var(--fs-heading);font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-bottom:8px}
@@ -318,7 +318,7 @@ textarea.lf-control{height:auto;min-height:160px;padding:14px 16px;font-size:var
 /* light variant: a real table, so row rules are allowed */
 .ptable--light tr + tr{border-top:2px solid #dde2ec}
 .ptable--light th{padding:28px 24px 28px 0}
-.ptable--light th span{display:block;margin-top:6px;font-size:var(--fs-body);line-height:1.45;color:var(--ink-soft)}
+.ptable--light th span.sub{display:block;margin-top:6px;font-size:var(--fs-body);line-height:1.45;color:var(--ink-soft)}
 .ptable--light td{font-size:var(--fs-heading);letter-spacing:-.03em}
 
 /* ------------------------------------------------ statement + photo split */
@@ -611,6 +611,7 @@ address{font-style:normal}
 .lf-legend{margin-bottom:10px;padding:0;font:600 var(--fs-small)/1.3 var(--font-sans);color:var(--ink)}
 .lf-check{display:flex;gap:12px;align-items:flex-start;min-height:44px;font-size:var(--fs-small);line-height:1.45;cursor:pointer}
 .lf-check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:var(--action)}
+.s3c .lf-check a{color:#fff}
 .lf-check a{color:var(--link);text-decoration:underline;text-underline-offset:.18em}
 .lf-chip{min-height:48px;padding:0 18px;background:#fff;font-weight:500}
 .lf-chip:has(input:checked){border-color:var(--ink);background:var(--ink);color:#fff}
@@ -628,3 +629,13 @@ address{font-style:normal}
 @media (max-width:1023.98px){body:has(#sticky-bar){padding-bottom:76px}}
 @media (min-width:1024px){.cookie,.cookie-status{left:var(--margin);right:auto;margin:0;max-width:440px}}
 img[src*="caja-carton"]{object-position:center 75%}
+
+/* Task pages (registro, ingresar, rastreo): compact hero so the form is on the first screen */
+.phero--task{padding:clamp(24px,3vw,40px) 0 clamp(32px,4vw,48px)}
+.phero--task .phero__crumb{margin-bottom:clamp(12px,2vw,20px)}
+.phero--task .display{font-size:var(--fs-heading)}
+.phero--task .statement{margin-top:clamp(12px,1.6vw,20px)}
+@media (max-width:899.98px){.phero--task .phero__aside{display:none}}
+/* price tables: rows breathe and labels stay on one baseline with their amount */
+.ptable tr + tr th,.ptable tr + tr td{padding-top:24px}
+.ptable th{text-wrap:balance}

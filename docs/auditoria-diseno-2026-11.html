@@ -1,0 +1,649 @@
+<title>Auditoría web TerraBox Cargo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: informe de una columna (máx. 1080px), banda de marca arriba, tablero de notas, hallazgos filtrables por severidad/dispositivo, plan en tres horizontes. */
+:root{
+  --bg:#f8f9fc; --surface:#ffffff; --sunken:#f2f4f8; --line:#e2e6ef;
+  --fg:#131826; --muted:#4a5268; --faint:#646d84;
+  --brand:#15369c; --brand-deep:#0a1a4d; --accent:#4dd1f3; --link:#1a74ab;
+  --crit:#c22f2f; --crit-bg:#fcebeb; --high:#b86a00; --high-bg:#fdf3e1;
+  --med:#1a74ab; --med-bg:#ebf6fc; --low:#4a5268; --low-bg:#eef0f5;
+  --good:#1f8a5e; --good-bg:#e8f6ef;
+  --band-fg:#ffffff; --band-muted:#b3c2eb;
+  --font:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0b1020; --surface:#121a30; --sunken:#0f1628; --line:#233052;
+  --fg:#e8ecf6; --muted:#b0b9cf; --faint:#8d97b0;
+  --brand:#8ba3ff; --brand-deep:#071235; --accent:#4dd1f3; --link:#7ec0eb;
+  --crit:#ff8a8a; --crit-bg:#3a1616; --high:#f2b45a; --high-bg:#3a2a10;
+  --med:#7ec0eb; --med-bg:#10293d; --low:#b0b9cf; --low-bg:#1c2540;
+  --good:#6fd3a4; --good-bg:#10301f;
+  --band-fg:#ffffff; --band-muted:#9fb0e0;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#0b1020; --surface:#121a30; --sunken:#0f1628; --line:#233052;
+  --fg:#e8ecf6; --muted:#b0b9cf; --faint:#8d97b0;
+  --brand:#8ba3ff; --brand-deep:#071235; --accent:#4dd1f3; --link:#7ec0eb;
+  --crit:#ff8a8a; --crit-bg:#3a1616; --high:#f2b45a; --high-bg:#3a2a10;
+  --med:#7ec0eb; --med-bg:#10293d; --low:#b0b9cf; --low-bg:#1c2540;
+  --good:#6fd3a4; --good-bg:#10301f;
+  --band-fg:#ffffff; --band-muted:#9fb0e0;
+  color-scheme:dark; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:clamp(24px,3.2vw,32px);letter-spacing:-.015em;color:var(--fg)}
+h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}
+code{font-family:var(--mono);font-size:.86em;background:var(--sunken);border:1px solid var(--line);padding:1px 5px;border-radius:4px;word-break:break-word}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+/* Banda de marca */
+.band{background:#0a1a4d;color:var(--band-fg);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 56px);padding-bottom:56px}
+.band .eyebrow{color:#7ec0eb}
+.band h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.03em;margin-top:14px;max-width:16ch}
+.band h1 em{font-style:normal;color:#4dd1f3}
+.band .lede{color:#d9e1f5;font-size:18px;max-width:62ch;margin-top:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;font-family:var(--mono);font-size:13px;color:#b3c2eb}
+.meta span::before{content:"▪ ";color:#4dd1f3}
+
+section{padding-block:56px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.sec-head{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.sec-head p{color:var(--muted);max-width:68ch}
+
+/* Veredicto */
+.verdict{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}
+.verdict .big{font-size:clamp(20px,2.4vw,24px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
+.verdict .big strong{color:var(--brand)}
+.problems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.problems li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.problems b{display:block}
+.problems span.t{color:var(--muted)}
+
+/* Notas */
+.scores{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.score{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.score-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.score-top h3{font-size:16px}
+.score-num{font-family:var(--mono);font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.score-num small{font-size:13px;color:var(--faint)}
+.bar{height:8px;border-radius:99px;background:var(--sunken);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;border-radius:99px}
+.score p{font-size:14px;color:var(--muted)}
+.lo .score-num{color:var(--crit)} .lo .bar i{background:var(--crit)}
+.mid .score-num{color:var(--high)} .mid .bar i{background:var(--high)}
+.ok .score-num{color:var(--good)} .ok .bar i{background:var(--good)}
+.avg{margin-top:16px;font-size:14px;color:var(--muted)}
+
+/* Conservar */
+.keep{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;list-style:none;padding:0;margin:0}
+.keep li{border-left:3px solid var(--good);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;font-size:15px}
+.keep b{display:block;margin-bottom:2px}
+.keep span{color:var(--muted)}
+
+/* Chips y filtros */
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;font-weight:500;padding:3px 9px;border-radius:99px;white-space:nowrap;letter-spacing:.02em}
+.s-crit{color:var(--crit);background:var(--crit-bg)}
+.s-high{color:var(--high);background:var(--high-bg)}
+.s-med{color:var(--med);background:var(--med-bg)}
+.s-low{color:var(--low);background:var(--low-bg)}
+.s-good{color:var(--good);background:var(--good-bg)}
+.dev{color:var(--muted);background:var(--sunken);border:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:18px 28px;margin-bottom:22px;align-items:center}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgroup .eyebrow{margin-right:6px}
+.fbtn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 13px;border-radius:99px;cursor:pointer;min-height:36px}
+.fbtn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+:root:not([data-theme="light"]) .fbtn[aria-pressed="true"]{color:#fff}
+.count{font-family:var(--mono);font-size:13px;color:var(--faint)}
+
+/* Hallazgos */
+.area{margin-top:34px}
+.area:first-of-type{margin-top:0}
+.area > h3{font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:baseline}
+.area > h3 .n{font-family:var(--mono);font-size:13px;color:var(--faint);font-weight:400}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.finding summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.finding summary::-webkit-details-marker{display:none}
+.finding summary .id{font-family:var(--mono);font-size:13px;color:var(--faint);min-width:58px}
+.finding summary .ttl{font-weight:600;font-size:15.5px;min-width:0}
+.finding summary .ttl small{display:block;font-weight:400;color:var(--faint);font-size:13px;margin-top:2px}
+.finding summary .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.finding[open] summary{border-bottom:1px solid var(--line)}
+.fbody{padding:14px 16px 16px;display:grid;grid-template-columns:120px 1fr;gap:10px 16px;font-size:15px}
+.fbody dt{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding-top:3px}
+.fbody dd{margin:0;min-width:0}
+.fbody dd.fix{background:var(--sunken);border-radius:8px;padding:10px 12px;border:1px solid var(--line)}
+.empty{color:var(--muted);padding:20px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+
+/* Engagement / emoción */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.panel h3{margin-bottom:10px;font-size:20px}
+.panel .diag{color:var(--muted);font-size:15px;margin-bottom:16px}
+.panel ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.panel ol b{display:block}
+.emos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.emo{background:var(--sunken);border-radius:8px;padding:10px 12px;font-size:14px}
+.emo b{display:block;font-size:15px}
+.emo .st{font-family:var(--mono);font-size:12px;color:var(--crit)}
+blockquote{margin:14px 0 0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--sunken);border-radius:0 8px 8px 0;font-size:15px}
+
+/* Plan */
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.horizon{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.horizon h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.horizon h3 span{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:400}
+.horizon ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.horizon .ids{display:block;font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:2px}
+
+/* Mediciones */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:500;background:var(--sunken)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.bad{color:var(--crit);font-weight:600}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.notes .panel{padding:18px}
+.notes ul{margin:0;padding-left:18px;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
+footer{padding-block:32px 48px;color:var(--faint);font-size:13px}
+
+@media (max-width:860px){
+  .verdict,.two,.notes{grid-template-columns:1fr}
+  .plan{grid-template-columns:1fr}
+  .emos{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .finding summary{grid-template-columns:1fr;gap:6px}
+  .finding summary .tags{justify-content:flex-start}
+  .fbody{grid-template-columns:1fr;gap:2px}
+  .fbody dd{margin-bottom:10px}
+  .scores,.keep{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){ .bar i{transition:width .6s cubic-bezier(.2,.7,.2,1)} }
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="eyebrow">Auditoría de diseño · UX/UI · terraboxcargo.com</div>
+    <h1>Bonito por fuera, <em>difícil de creer</em> por dentro.</h1>
+    <p class="lede">La base visual y técnica de TerraBox está por encima de la mayoría de los casilleros colombianos. Lo que frena las ventas es la confianza y el cierre: los formularios clave no funcionan, no hay prueba social y el sitio todavía no transmite emoción.</p>
+    <div class="meta">
+      <span>26 nov 2026</span><span>Escritorio 1440×900</span><span>Tablet 768</span><span>Móvil 375×812</span><span>~20 páginas recorridas</span><span>46 hallazgos</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">01 · Resumen ejecutivo</div><h2>El veredicto</h2></div>
+    <div class="verdict">
+      <p class="big">En 5 segundos se entiende qué es TerraBox, para quién es y cuánto cuesta: <strong>"Tu casillero en Miami"</strong>, desde US$30, con una calculadora real y una caja 3D propia que nadie puede copiar. El problema es otro: <strong>el cliente que decide confiar se encuentra con un formulario que no envía nada</strong>, sin reseñas, sin dirección y con un correo de Gmail. Primero hay que arreglar la confianza y el cierre, y después darle emoción al sitio.</p>
+      <ul class="problems">
+        <li><span class="chip s-crit">Crítico</span><div><b>Registro, ingreso, rastreo y contacto no están conectados</b><span class="t">El registro promete "tu dirección al instante" y termina en "este formulario aún no envía solicitudes".</span></div></li>
+        <li><span class="chip s-crit">Crítico</span><div><b>No hay ninguna prueba social</b><span class="t">"Nosotros" está llena de marcadores ([Nombre], [X] opiniones) y se puede abrir por URL.</span></div></li>
+        <li><span class="chip s-high">Alto</span><div><b>La identidad de la empresa no se ve</b><span class="t">Correo de Gmail, sin dirección, horario ni redes, y solo un teléfono +1.</span></div></li>
+        <li><span class="chip s-high">Alto</span><div><b>El "seguro incluido" decepciona</b><span class="t">Cubre US$100 solo por pérdida total, y la FAQ no dice nada de paquetes dañados.</span></div></li>
+        <li><span class="chip s-high">Alto</span><div><b>Parecen dos marcas y el sitio es frío</b><span class="t">El home es todo azul y 3D, las internas son blancas con fotos de stock, y en ninguna aparece una persona.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">02 · Calificaciones</div><h2>Nota por área (1 a 10)</h2><p>Verde ≥ 7, ámbar entre 5 y 6,9, rojo &lt; 5.</p></div>
+    <div class="scores" id="scores"></div>
+    <p class="avg" id="avg"></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">03 · Lo que funciona</div><h2>Conservar</h2><p>Estas piezas ya están bien y conviene no perderlas en ningún rediseño.</p></div>
+    <ul class="keep">
+      <li><b>Titular y propuesta de valor</b><span>"Tu casillero en Miami." + 5 a 7 días hábiles + "Desde US$30, con seguro incluido". Se entiende al instante.</span></li>
+      <li><b>La caja 3D de marca</b><span>El cubo del logo se vuelve tu caja con la etiqueta "US$30 · 7 lb · Cero impuestos". Es una idea propia.</span></li>
+      <li><b>Calculadora "Arma tu caja"</b><span>Precio en vivo, redondeo explicado y validación amable. Los resultados coinciden con las tarifas.</span></li>
+      <li><b>Ruta "De la tienda a tu puerta"</b><span>Cinco pasos con indicador: Registro, Compra, Miami, Vuelo y Tu puerta. Es una narrativa memorable.</span></li>
+      <li><b>Tabla separados vs. consolidados</b><span>"US$90 vs US$30 · Ahorras US$60". Un argumento de venta concreto.</span></li>
+      <li><b>WhatsApp en todas partes</b><span>Botón flotante de 60 px, barra fija en móvil y mensajes prellenados según la página.</span></li>
+      <li><b>Rendimiento</b><span>El home carga en unos 457 ms con unos 225 KB. No hay scroll horizontal en 375, 768 ni 1440.</span></li>
+      <li><b>Higiene técnica</b><span>68 enlaces internos responden 200, `lang="es"`, una meta descripción por página y foco visible.</span></li>
+      <li><b>Menú móvil</b><span>Ítems de 60 px, "Más servicios" plegable e Ingresar/Registrarse al alcance del pulgar.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="hallazgos">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">04 · Hallazgos y cómo mejorarlos</div><h2>Todo lo encontrado</h2><p>Toca un hallazgo para ver la evidencia, por qué le importa al cliente y la mejora que propone el diseñador. Puedes filtrar por severidad y por dispositivo.</p></div>
+    <div class="filters">
+      <div class="fgroup" role="group" aria-label="Severidad"><span class="eyebrow">Severidad</span>
+        <button class="fbtn" data-f="sev" data-v="all" aria-pressed="true">Todas</button>
+        <button class="fbtn" data-f="sev" data-v="Crítica" aria-pressed="false">Crítica</button>
+        <button class="fbtn" data-f="sev" data-v="Alta" aria-pressed="false">Alta</button>
+        <button class="fbtn" data-f="sev" data-v="Media" aria-pressed="false">Media</button>
+        <button class="fbtn" data-f="sev" data-v="Baja" aria-pressed="false">Baja</button>
+      </div>
+      <div class="fgroup" role="group" aria-label="Dispositivo"><span class="eyebrow">Dispositivo</span>
+        <button class="fbtn" data-f="dev" data-v="all" aria-pressed="true">Todos</button>
+        <button class="fbtn" data-f="dev" data-v="Escritorio" aria-pressed="false">Escritorio</button>
+        <button class="fbtn" data-f="dev" data-v="Móvil" aria-pressed="false">Móvil</button>
+      </div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div id="findings"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">05 · Engagement y emoción</div><h2>¿Engancha? ¿Emociona?</h2></div>
+    <div class="two">
+      <div class="panel">
+        <h3>Engagement <span class="chip s-high">5,5 / 10</span></h3>
+        <p class="diag">La calculadora y la ruta 3D despiertan curiosidad, pero ningún mecanismo convierte esa curiosidad en una relación. No hay forma de dejar un dato sin pasar por WhatsApp, no hay reseñas que inviten a quedarse ni contenido que haga volver, y el enlace compartido no muestra imagen. Además, "Regístrate gratis" aparece 6 veces en el home con el mismo argumento.</p>
+        <ol>
+          <li><b>Cotización compartible</b>Al calcular, ofrecer "Enviar esta cotización a mi WhatsApp" y un enlace del tipo <code>tarifas.html?peso=7&amp;valor=150</code>.</li>
+          <li><b>Contador de ahorro en Consolidación</b>Elegir "¿Cuántos paquetes?" (1 a 6), ver las cajas fusionarse y mostrar "Ahorras US$60" en grande.</li>
+          <li><b>"Simula tu primera compra"</b>Un mini checkout de Amazon en el que "Tu nombre TB-300" se escribe solo, con un botón "Copiar".</li>
+          <li><b>Prueba social viva</b>Reseñas de Google y, si TerraBox OS lo permite con datos reales, una línea como "Última caja entregada: Medellín, hace 3 h".</li>
+          <li><b>Calendario de compras</b>Black Friday, Prime Day y fechas límite para recibir antes de Navidad. Da una razón para volver y ayuda en SEO.</li>
+          <li><b>Lead suave</b>"Avísame cuando haya promo de envío" (opt-in por WhatsApp) en Tarifas y en la 404.</li>
+          <li><b>CTA según la sección</b>"Abrir mi casillero con este precio" después de la calculadora y "Quiero mi dirección en Miami" después de la ruta.</li>
+          <li><b>Rastreo como momento de marca</b>Cuando exista el sistema, mostrar la caja 3D avanzando por la misma ruta del home.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Emoción <span class="chip s-crit">4,5 / 10</span></h3>
+        <p class="diag">La emoción que domina es la calma ordenada: azul profundo, tipografía grande y cubos limpios. Transmite competencia y algo de ternura, pero deja fuera las tres emociones que mueven a este cliente. Además, la casa de "En tu puerta", el momento más emocional del recorrido, está vacía.</p>
+        <div class="emos">
+          <div class="emo"><b>Ilusión</b>de recibir lo que compró<div class="st">Ausente</div></div>
+          <div class="emo"><b>Tranquilidad</b>frente a la aduana, la pérdida o una estafa<div class="st">Solo reglas, sin caras</div></div>
+          <div class="emo"><b>Cercanía</b>"somos colombianos como tú"<div class="st">En una página sin terminar</div></div>
+        </div>
+        <ol>
+          <li><b>Gente al final de la ruta</b>Una persona que abre la puerta en "Llega a tu puerta" y el titular "Ya llegó." en lugar de "En tu puerta.".</li>
+          <li><b>Historias con formato de etiqueta</b>Nombre, ciudad, peso, precio y días de cada cliente (ejemplo abajo).</li>
+          <li><b>La fundadora en el home</b>Foto y dos líneas que enlacen a Nosotros, cuando el texto esté aprobado.</li>
+          <li><b>Microcopy cálido</b>"Listo: tu caja cuesta US$30 y no paga impuestos." · En la 404: "Esta caja se perdió, pero la tuya no".</li>
+          <li><b>Acento cálido controlado</b>Kraft o cartón (<code>#c8945a</code>) solo en la caja y en los momentos de "llegó", para romper el azul sin salirse de la marca.</li>
+          <li><b>Unboxing</b>La caja se abre en menos de 600 ms al llegar al último paso, respetando <code>prefers-reduced-motion</code>.</li>
+        </ol>
+        <blockquote>"Laura, Medellín: compró la consola para su hijo en Black Friday. Llegó en 6 días. Pagó US$36."<br><small style="color:var(--faint)">Formato de ejemplo. Usar solo historias reales y con permiso.</small></blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">06 · Plan de mejora</div><h2>En qué orden hacerlo</h2><p>Cada acción indica los hallazgos que resuelve.</p></div>
+    <div class="plan">
+      <div class="horizon"><h3>Quick wins <span>≤ 1 día</span></h3><ol>
+        <li>Mientras el portal no esté conectado, cambiar los CTA a "Abrir casillero por WhatsApp" / "Consultar mi guía por WhatsApp", o conectar un endpoint simple.<span class="ids">UX-01 · MOV-04</span></li>
+        <li>Retirar <code>nosotros.html</code> (404 o redirección) hasta tener el contenido real.<span class="ids">CONF-01</span></li>
+        <li>Corregir "Envío aérea", "Ropa usada: ropa usada", "US$30 desde…" y "Peso cobrado (cobro mínimo)".<span class="ids">COPY-01 a 04</span></li>
+        <li>Arreglar el contraste de "Ver política" en el home (2,02:1).<span class="ids">A11Y-01</span></li>
+        <li>Arreglar el "10" partido en la tabla de México.<span class="ids">UI-03</span></li>
+        <li>Añadir <code>og:image</code> y <code>twitter:card</code> en <code>_src/build.py</code>.<span class="ids">ENG-01</span></li>
+        <li>Usar rutas absolutas en la 404 y activar <code>cleanUrls</code> en Vercel.<span class="ids">UX-04</span></li>
+        <li>Añadir a la FAQ: paquetes dañados, producto equivocado e impuestos con un ejemplo.<span class="ids">CONF-03 · CONF-04</span></li>
+        <li>Mostrar el tope del seguro: "cobertura de US$100 por pérdida".<span class="ids">CONF-03</span></li>
+        <li>Dejar Colombia fija en la calculadora del home.<span class="ids">PRI-02</span></li>
+        <li>Reemplazar la jerga (courier, prealertar, freight forwarder) y replantear "Retiro de facturas".<span class="ids">COPY-06 · COPY-07</span></li>
+      </ol></div>
+      <div class="horizon"><h3>Mediano plazo <span>1–3 semanas</span></h3><ol>
+        <li>Héroes compactos con el formulario en la primera pantalla y registro reducido a 5 campos.<span class="ids">ESP-01 · UX-05 · UX-06</span></li>
+        <li>Calculadora 2.0: impuestos estimados, aviso de límite → Carga, botón de WhatsApp y caja visible en móvil.<span class="ids">UX-03 · MOV-01 · ENG-02</span></li>
+        <li>Identidad visible: correo de dominio, razón social y ciudad, horario, tiempo de respuesta e Instagram.<span class="ids">CONF-02</span></li>
+        <li>Publicar 6 reseñas reales con la nota de Google y una franja en el home.<span class="ids">CONF-01</span></li>
+        <li>Rediseñar la tabla "Lo que pagas" y la etiqueta de la caja SVG.<span class="ids">UI-02 · UI-04 · UI-05</span></li>
+        <li>Acortar el home: ruta de 300vh / 250svh y ventanas 3D de 30svh.<span class="ids">ESP-02 · ESP-03 · MOV-02</span></li>
+        <li>Un solo proceso de 5 pasos y una sola fórmula de tiempos; Nosotros y Aduana en el menú.<span class="ids">COPY-05 · UX-02</span></li>
+        <li>Reducir la tipografía a 5 tamaños.<span class="ids">UI-06</span></li>
+        <li>Probar el 3D en un Android de gama media.<span class="ids">A11Y-02 · PRI-01</span></li>
+      </ol></div>
+      <div class="horizon"><h3>Iniciativas grandes <span>1–3 meses</span></h3><ol>
+        <li>Conectar el portal TerraBox OS: registro con dirección al instante, login y rastreo con línea de tiempo 3D.<span class="ids">UX-01</span></li>
+        <li>Sesión de fotos propia (bodega, equipo, fundadora y entregas reales) y un puente visual entre el home y las internas.<span class="ids">UI-01 · UI-07 · CONF-05</span></li>
+        <li>Capa emocional: personas en la ruta, historias de clientes, fundadora, acento kraft y unboxing.<span class="ids">EMO-01</span></li>
+        <li>Contenido para volver: tiendas enriquecidas, calendario de temporadas y guía de la primera compra.<span class="ids">ENG-03</span></li>
+        <li>Si el negocio lo permite, un seguro ampliado opcional (% del valor declarado).<span class="ids">CONF-03</span></li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">07 · Anexo</div><h2>Mediciones objetivas</h2><p>Medido con scripts en el navegador. Contraste según WCAG 2.x. Escritorio a DPR 1,5.</p></div>
+
+    <h3 style="margin-bottom:10px">Formularios bajo el pliegue</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Página</th><th>Elemento</th><th>Escritorio (pliegue 900)</th><th>Móvil (pliegue 812)</th></tr></thead>
+      <tbody>
+        <tr><td>Home</td><td>CTA "Regístrate gratis"</td><td class="num">dentro</td><td class="num">736–792 px (en el límite)</td></tr>
+        <tr><td>Home</td><td>Formulario de rastreo</td><td class="num">~840 px</td><td class="num bad">896–1 068 px</td></tr>
+        <tr><td>Registro</td><td>Primer campo</td><td class="num bad">1 183 px</td><td class="num bad">997 px</td></tr>
+        <tr><td>Ingresar</td><td>Email</td><td class="num">862 px</td><td class="num bad">850 px</td></tr>
+      </tbody></table></div>
+
+    <h3 style="margin-bottom:10px">Calculadora (valores de ejemplo)</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Entrada</th><th>Resultado</th><th>Lectura</th></tr></thead>
+      <tbody>
+        <tr><td class="num">CO 1 lb / US$50</td><td>US$30 · "Peso cobrado: 1 lb (cobro mínimo)"</td><td>Copy contradictorio</td></tr>
+        <tr><td class="num">CO 11 lb / US$150</td><td>US$33</td><td>Correcto</td></tr>
+        <tr><td class="num">CO 12 lb / US$250</td><td>US$36 · Paga impuestos</td><td>Correcto, pero sin monto</td></tr>
+        <tr><td class="num">CO 500 lb / US$100</td><td class="bad">US$1 500 · Cero impuestos</td><td>No avisa del límite courier</td></tr>
+        <tr><td class="num">CO 60 lb / US$2 500</td><td>US$180 · Paga impuestos</td><td>No estima cuánto</td></tr>
+        <tr><td class="num">EC 9 lb</td><td>"escríbenos por WhatsApp"</td><td>Sin enlace</td></tr>
+      </tbody></table></div>
+
+    <h3 style="margin-bottom:10px">Rendimiento y tamaño</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Página</th><th>Dispositivo</th><th>Carga</th><th>Transferido</th><th>Alto del documento</th></tr></thead>
+      <tbody>
+        <tr><td>Home (primera visita)</td><td>Escritorio</td><td class="num">TTFB 108 ms · load 457 ms</td><td class="num">≈225 KB (three.js 168 KB)</td><td class="num">13 133 px · 14,6 pantallas</td></tr>
+        <tr><td>Home</td><td>Móvil</td><td class="num">load 298 ms · LCP 152 ms</td><td class="num">—</td><td class="num bad">13 903 px · 17,1 pantallas</td></tr>
+        <tr><td>Casillero virtual</td><td>Escritorio</td><td class="num">load 169 ms</td><td class="num">≈358 KB</td><td class="num">5 956 px</td></tr>
+        <tr><td>Rastreo</td><td>Escritorio</td><td class="num">load 152 ms</td><td class="num">≈169 KB</td><td class="num">2 799 px</td></tr>
+        <tr><td>Internas</td><td>Móvil</td><td class="num">load 92–146 ms</td><td class="num">—</td><td class="num">2 681–7 554 px</td></tr>
+      </tbody></table></div>
+
+    <div class="notes">
+      <div class="panel"><h3 style="margin-bottom:10px">Otros datos</h3><ul>
+        <li>Contraste: todo pasa AA salvo "Ver política", <code>#1a74ab</code> sobre <code>#15369c</code>, con <b>2,02:1</b>.</li>
+        <li>Objetivos táctiles &lt; 44 px: "Inicio" en las migas (37×19), casillas (22×22, aunque su fila mide 44) y el correo del home (235×21).</li>
+        <li>Tipografía: 9 tamaños en el home y 7 en las internas. El brief pide un máximo de 5. El mínimo es 15 px.</li>
+        <li>No hay overflow horizontal en ninguna de las 13 páginas medidas en móvil.</li>
+        <li>La consola no muestra errores de JS en las ~16 páginas recorridas.</li>
+        <li>Dan 404: <code>/tarifas</code>, <code>/rastreo</code> y <code>/contacto</code> sin .html, además de <code>robots.txt</code> y <code>sitemap.xml</code>.</li>
+        <li>No hay <code>og:image</code>, canonical ni JSON-LD.</li>
+      </ul></div>
+      <div class="panel"><h3 style="margin-bottom:10px">No verificado</h3><ul>
+        <li>El envío real de formularios. El hallazgo UX-01 sale del código publicado, no de un envío.</li>
+        <li>El rendimiento del 3D en un Android de gama media, que es el teléfono típico del cliente.</li>
+        <li>Los estados <i>hover</i> uno por uno. El foco visible sí se comprobó.</li>
+        <li>Si los precios vigentes son US$30 hasta 10 lb + US$3 por libra. El brief menciona US$25/US$30; se tomó el sitio como fuente.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Auditoría hecha por un agente con perfil de diseñador UX/UI sobre el sitio en vivo y el código de <code>website/</code>, en modo solo lectura: no se enviaron formularios ni se crearon cuentas. 26 de noviembre de 2026.</div></footer>
+
+<script>
+const SCORES=[
+ ["Diseño visual",6.5,"El sistema de tipo y color es sólido y propio, pero conviven dos lenguajes visuales y la tabla de precios está desalineada."],
+ ["Espacios",6,"Hay aire generoso, pero también huecos vacíos y héroes que empujan los formularios bajo el pliegue."],
+ ["Textos / copy",6.5,"Tuteo claro y números concretos; hay errores puntuales, jerga e incoherencias entre páginas."],
+ ["UX / Navegación",4,"Los flujos principales no están conectados, Nosotros queda huérfana y \"Cómo funciona\" lleva a dos destinos distintos."],
+ ["Móvil",6.5,"No hay overflow y la barra fija es buena; pero la caja 3D no se ve en la calculadora y el home mide 17 pantallas."],
+ ["Confianza / vista del cliente",3.5,"Sin reseñas, dirección ni NIT, con correo de Gmail y un seguro de US$100 poco explicado."],
+ ["Engagement",5.5,"La calculadora y la ruta 3D invitan a jugar; no hay captura de leads, og:image ni contenido para volver."],
+ ["Emoción",4.5,"Simpático pero frío: sin personas, sin historias y sin la alegría de recibir la caja."],
+ ["Accesibilidad / rendimiento",7.5,"Foco visible, alt en las imágenes y carga liviana; falla un enlace a 2,02:1 y la 404 anidada sale sin estilos."]
+];
+const sc=document.getElementById('scores');
+SCORES.forEach(([n,v,t])=>{
+  const cls=v>=7?'ok':v>=5?'mid':'lo';
+  const d=document.createElement('div');d.className='score '+cls;
+  d.innerHTML=`<div class="score-top"><h3>${n}</h3><span class="score-num">${String(v).replace('.',',')}<small> /10</small></span></div><div class="bar" role="img" aria-label="${v} de 10"><i style="width:${v*10}%"></i></div><p>${t}</p>`;
+  sc.appendChild(d);
+});
+const avg=SCORES.reduce((a,s)=>a+s[1],0)/SCORES.length;
+document.getElementById('avg').textContent=`Promedio general: ${avg.toFixed(1).replace('.',',')} / 10. Las notas más bajas (confianza, UX y emoción) son justo las que deciden si alguien abre su casillero.`;
+
+// [id, severidad, dispositivo, área, título, ubicación, qué se ve, por qué importa, mejora]
+const F=[
+["UX-01","Crítica","Ambos","UX y navegación","Registro, ingreso, rastreo y contacto no envían nada","Registro, Ingresar, Rastreo, Contacto, Compramos por ti, Solicitar tarifa",
+ "En <code>assets/js/config.js</code> todos los <code>endpoints</code> están en <code>null</code>. Después de llenar los 11 campos del registro aparece \"este formulario aún no envía solicitudes\" (<code>site.js:258-261</code>). El login dice \"El portal de clientes aún no está conectado\" y el rastreo abre WhatsApp.",
+ "El registro promete \"recibes tu dirección en Miami al instante\" y termina en una disculpa. Es la peor señal de confianza posible justo en el momento de convertir, y se pierden los leads que no pasan a WhatsApp.",
+ "1) Conectar el registro y el login al portal de TerraBox OS. 2) Mientras tanto, ser honesto antes de pedir el esfuerzo: \"Abre tu casillero por WhatsApp en 2 minutos\" o un formulario de 3 campos que sí llegue a un endpoint y avise en cuánto tiempo responden. 3) En Rastreo, decir antes de escribir \"Te respondemos el estado por WhatsApp\" y que el botón diga \"Consultar por WhatsApp\"."],
+["UX-02","Alta","Ambos","UX y navegación","Arquitectura de información con huecos","Header, footer, menú móvil y migas",
+ "\"Nosotros\" no aparece en ningún menú. \"Cómo funciona\" lleva a <code>#ruta</code> en el home y a <code>casillero-virtual.html</code> en las internas. La miga \"Servicios\" no es un enlace. El menú móvil no incluye Envíos a Colombia, Tiendas ni Aduana.",
+ "Aduana e impuestos es la duda número uno del cliente, y en móvil no se encuentra.",
+ "Un solo destino para \"Cómo funciona\". Crear un hub de Servicios o quitar ese nivel de las migas. Añadir \"Aduana e impuestos\" al menú móvil y enlazar \"Quiénes somos\" cuando la página esté lista."],
+["UX-03","Alta","Ambos","UX y navegación","La calculadora no estima impuestos ni avisa de los límites","Home y Tarifas, calculadora",
+ "500 lb dan \"US$1 500 · Cero pago de impuestos\" sin aviso de límite. US$2 500 declarados dicen \"Paga impuestos adicionales\" sin monto. Ecuador por encima de 8 lb dice \"escríbenos por WhatsApp\" sin enlace. No pregunta medidas, aunque se habla de peso volumétrico.",
+ "El miedo número uno del comprador colombiano son los impuestos. Decirle que paga impuestos sin darle una cifra le genera ansiedad.",
+ "Mostrar \"Impuestos estimados ≈ US$X\" con el método que TerraBox valide. Por encima de N lb o US$2 000, mostrar \"Te conviene Carga aérea → Cotizar\". Convertir el texto de WhatsApp en botón y aclarar si aplica el peso volumétrico."],
+["UX-04","Media","Ambos","UX y navegación","La 404 anidada sale sin estilos y las URLs limpias fallan","404.html, configuración de Vercel",
+ "<code>/servicios/x</code> muestra la 404 sin CSS ni logo porque las rutas son relativas. <code>/tarifas</code>, <code>/rastreo</code> y <code>/contacto</code> (sin .html) dan 404. No hay <code>vercel.json</code>.",
+ "Son las URLs que la gente escribe o comparte de memoria.",
+ "Usar rutas absolutas (<code>/assets/…</code>) en <code>404.html</code> y crear un <code>vercel.json</code> con <code>cleanUrls: true</code>."],
+["UX-05","Media","Ambos","UX y navegación","Registro largo: 11 controles","registro.html",
+ "Pide nombre, email, WhatsApp, país (24 países aunque solo se envía a CO/MX/EC), ciudad, dirección, contraseña, uso y dos casillas legales.",
+ "Cada campo de más reduce la conversión, sobre todo en móvil.",
+ "Primer paso con nombre, WhatsApp, email, ciudad, contraseña y una sola casilla \"Acepto Términos y Tratamiento de datos\". La dirección y el uso se piden en el primer despacho. País limitado a Colombia, México y Ecuador."],
+["UX-06","Media","Ambos","UX y navegación","Rastreo sin ejemplo ni tiempos","rastreo.html",
+ "El placeholder dice \"Tu número de guía\" sin mostrar el formato. \"Estados de un envío\" son 6 palabras sueltas.",
+ "El cliente no sabe qué escribir ni cuánto dura cada etapa.",
+ "Poner \"Ej.: TB-300-0001\" y convertir los estados en una línea de tiempo con la duración típica (\"En aduana: 1 a 2 días hábiles\")."],
+["UX-07","Baja","Escritorio","UX y navegación","Salto brusco de la escena 3D","Home, al volver arriba",
+ "Al saltar al inicio, la casa 3D cruza por detrás del h1 durante ~1 s y el texto blanco queda sobre gris claro.",
+ "Hay un momento de ilegibilidad y el efecto se ve poco pulido.",
+ "Hacer un corte en lugar de interpolar cuando el salto pasa de 2 secciones, o aplicar un scrim al 60 % (<code>home3d.js</code>)."],
+
+["PRI-01","Media","Ambos","Primera impresión","La caja 3D tarda en aparecer y ocupa la primera pantalla","Home, hero",
+ "La caja aparece translúcida durante 2 a 4 s. En móvil ocupa entre 36 y 44 % de la primera pantalla antes del h1 (<code>home3d.css:109</code>).",
+ "El primer tercio de la pantalla queda como un bloque oscuro casi vacío justo cuando el usuario decide si se queda.",
+ "Por debajo de 900 px, poner el h1 primero y la caja debajo en una ventana de 24 a 28svh. Que la caja arranque visible y solo se anime la rotación."],
+["PRI-02","Media","Ambos","Primera impresión","México y Ecuador en un sitio pensado para Colombia","Home, calculadora",
+ "El primer campo es \"Destino: Colombia / México / Ecuador\".",
+ "El comprador colombiano duda si el sitio es para él, y el campo de más añade fricción.",
+ "Dejar Colombia fija en el home y añadir un enlace discreto: \"¿Envías a México o Ecuador? Ver tarifas\"."],
+["PRI-03","Baja","Escritorio","Primera impresión","El banner de cookies tapa los CTA","Home, hero a 1440×900",
+ "En la primera visita el banner cubre \"Regístrate gratis / Rastrear\".",
+ "Bloquea la acción principal en el primer segundo.",
+ "Como no hay cookies opcionales, basta un aviso no bloqueante de una línea, o una barra delgada abajo a la derecha."],
+
+["UI-01","Alta","Ambos","Diseño visual / UI","Dos sistemas visuales y un home monocromo","Home vs. páginas internas",
+ "El home es 100 % azul marino con 3D y ninguna foto. Las internas son blancas con fotos de Unsplash. El home mide 13 133 px del mismo azul. El brief pedía al menos 4 fotos reales en el home.",
+ "Parece otra empresa al pasar de una página a otra, y en el home las secciones no se distinguen al hacer scroll.",
+ "Hacer un puente: la caja 3D o SVG como firma en los héroes internos, y en el home 2 o 3 campos de color (blanco en \"Lo que no puede viajar\", gris en \"Tu dirección en Miami\") más una franja con foto real de una entrega."],
+["UI-02","Media","Ambos","Diseño visual / UI","La tabla \"Lo que pagas\" está desalineada","Home y Tarifas",
+ "\"Courier, hasta 10 libras\" se parte en 2 líneas y \"US$3\" queda entre dos filas. En tablet las etiquetas quedan a 200 px de su precio.",
+ "Es la tabla de precios. Si se lee mal, se pierde la ventaja del precio simple.",
+ "<code>grid-template-columns:1fr auto; align-items:baseline; row-gap:32px</code>, la etiqueta en una sola línea y una regla de 1 px entre filas (<code>v2.css:312-313</code>)."],
+["UI-03","Media","Ambos","Diseño visual / UI","El \"10\" se parte en la tabla de México","Tarifas, \"México y Ecuador\"",
+ "Se lee \"hasta / 10 / libras\": el 10 cae en su propia línea y en un tamaño menor.",
+ "Parece un error de maquetación en la tabla de precios.",
+ "Limitar la regla <code>.ptable--light th span{display:block}</code> (<code>v2.css:321</code>) a <code>span.sub</code>."],
+["UI-04","Media","Escritorio","Diseño visual / UI","La etiqueta de la caja SVG casi no se lee","Tarifas, calculadora",
+ "\"US$30 / 7 lb / Cero impuestos\" está girada en perspectiva sobre la cara lateral.",
+ "Es el dato principal y queda deformado.",
+ "Poner la etiqueta plana en la cara frontal, o dejar solo \"US$30\" grande."],
+["UI-05","Baja","Escritorio","Diseño visual / UI","\"US$200 declarado\" parece un precio de envío","Home, \"Lo que pagas\" en 3D",
+ "Hay tres cajas: US$30, +US$3 y US$200.",
+ "El cliente puede leer que el envío cuesta US$200.",
+ "Cambiar la etiqueta a \"Hasta US$200 · 0 impuestos\" en otro color, o usar un sello de \"0 % impuestos\"."],
+["UI-06","Baja","Ambos","Diseño visual / UI","Demasiados tamaños de fuente","Todo el sitio",
+ "El home usa 9 tamaños (15 a 107 px) y las internas 7. El brief fija un máximo de 5.",
+ "La jerarquía se diluye.",
+ "Unificar los títulos grandes en <code>--fs-display</code> y <code>--fs-heading</code> y eliminar el de 27 px."],
+["UI-07","Baja","Ambos","Diseño visual / UI","Fotos de stock repetidas y algo borrosas","Casillero, Contacto, Nosotros, Rastreo, Tarifas",
+ "Miami Beach aparece dos veces, \"bodega-equipo\" dos veces en la misma página, y la foto de Casillero se sirve a 576 px en pantallas 1,5×.",
+ "Las fotos genéricas restan credibilidad.",
+ "Hacer una sesión de fotos propia. Mientras tanto, no repetir fotos y servir imágenes de 1 600 px de ancho."],
+
+["ESP-01","Alta","Ambos","Espacios","Los formularios quedan bajo el pliegue","Registro e Ingresar",
+ "El primer campo del registro está a 1 183 px en escritorio (pliegue en 900) y a 997 px en móvil. El email del login, a 862 y 850 px.",
+ "Quien toca \"Regístrate gratis\" no ve ningún formulario y tiene que adivinar que debe bajar.",
+ "En las páginas de tarea, un héroe compacto (h1 mediano, sin foto, padding de 48/32 px) y el formulario en la primera pantalla. En escritorio, el formulario a la derecha del título."],
+["ESP-02","Media","Escritorio","Espacios","La ruta ocupa 5 pantallas para 5 frases","Home, \"De la tienda a tu puerta\"",
+ "Mide 4 680 px y deja ~350 px de azul vacío bajo la columna de texto.",
+ "Cansa y se siente vacío.",
+ "Bajarla a ~300vh (60vh por paso) y llenar el hueco con un dato concreto por paso (\"Vuela martes y viernes\")."],
+["ESP-03","Media","Móvil","Espacios","Ventanas 3D vacías o recortadas","Home, menos de 900 px",
+ "Las ventanas son de 44svh. La caja aparece cortada, hay ~400 px de azul vacío después de la calculadora, y \"Miami, FL\" y la tienda se cortan por los lados.",
+ "Se ve roto en el teléfono, que es el dispositivo principal del cliente.",
+ "Ventanas de 30svh centradas en el objeto, cámara ajustada por breakpoint y quitar la ventana entre la calculadora y la ruta."],
+["ESP-04","Baja","Escritorio","Espacios","Demasiado blanco entre secciones en las internas","Casillero virtual, Consolidación",
+ "Hay tramos de 250 a 300 px de blanco entre secciones.",
+ "El contenido se dispersa.",
+ "Usar 120 px de separación en las páginas de contenido y reservar 160 px para el home."],
+
+["COPY-01","Media","Ambos","Textos / copy","\"Envío aérea\"","Calculadora",
+ "<code>caja.js:40</code> arma <code>'Envío ' + mode</code> y <code>config.js:35</code> tiene <code>mode: 'Aérea'</code>.",
+ "Un error gramatical en el resultado principal.",
+ "Usar <code>mode: 'Aéreo'</code>, o mejor un texto pensado: \"Por avión, 5 a 7 días hábiles.\""],
+["COPY-02","Media","Ambos","Textos / copy","\"Peso cobrado: 1 lb (cobro mínimo)\"","Calculadora",
+ "Si se aplica el cobro mínimo, el peso cobrado no es 1 lb. El texto se contradice.",
+ "Confunde justo cuando el cliente está decidiendo.",
+ "\"Tu caja pesa 7 lb. Pagas la tarifa base: hasta 10 lb por US$30.\" Y con 11 lb: \"US$30 + 1 lb × US$3\"."],
+["COPY-03","Media","Ambos","Textos / copy","\"Ropa usada: ropa usada.\"","Home y Productos restringidos",
+ "<code>_src/data/prohibidos.json:6</code> repite el título como descripción.",
+ "Se ve descuidado.",
+ "\"Ropa usada: prendas y calzado usados, aunque sean para regalo.\""],
+["COPY-04","Media","Escritorio","Textos / copy","\"US$30 desde, por caja…\"","Tarifas, héroe",
+ "El \"desde\" queda colgando después del precio.",
+ "El titular más importante de la página se lee torcido.",
+ "Poner \"Desde\" arriba, luego \"US$30\" y luego \"por caja de hasta 10 libras, con seguro incluido\"."],
+["COPY-05","Media","Ambos","Textos / copy","El proceso y los tiempos cambian según la página","Home vs. Casillero virtual vs. FAQ",
+ "El home cuenta 5 pasos y Casillero 4 distintos. El tiempo aparece como \"5 a 7 días hábiles\", \"…después de salir de Miami\" o \"otras ciudades 10 a 12\".",
+ "Las incoherencias generan desconfianza.",
+ "Un solo proceso de 5 pasos y una sola fórmula: \"5 a 7 días hábiles desde que sale de Miami (otras ciudades 10 a 12)\"."],
+["COPY-06","Media","Ambos","Textos / copy","Jerga logística y un mensaje riesgoso","Home, Empresas, Consolidación, Negocios",
+ "Aparecen courier, prealertar, peso volumétrico, freight forwarder y \"Retiro de facturas… útil si envías mercancía para vender\".",
+ "El comprador de Amazon no entiende la jerga, y lo de las facturas puede leerse como ayuda para evadir la aduana.",
+ "\"Caja de hasta 10 libras\", \"Avísanos de tu compra (prealerta)\", \"sin intermediarios de carga\". Replantear el retiro de facturas como algo para regalos y sacarlo del pitch de reventa."],
+["COPY-07","Baja","Ambos","Textos / copy","CTA vagos y una restricción vendida como beneficio","Casillero virtual y Revendedores",
+ "\"Ver guía\" no dice adónde lleva. El dato grande de Revendedores es \"Hasta 6 productos iguales por caja\".",
+ "No invita a actuar, y la restricción desanima al revendedor.",
+ "\"Ver cuánto pagas de impuestos\". En Revendedores, un beneficio: \"Tu costo por unidad, antes de comprar\"."],
+["COPY-08","Baja","Ambos","Textos / copy","Campo opcional que pide escribir \"ninguna\"","Compramos por ti",
+ "\"Talla, color u otra opción\": la ayuda dice que escribas \"ninguna\" si no aplica.",
+ "Es fricción innecesaria.",
+ "Dejarlo como \"Opcional: talla, color o modelo\"."],
+["COPY-09","Baja","Ambos","Textos / copy","Numeración legal heredada","Legales",
+ "La numeración empieza en 3.1 y 4.1, y los h1 no son consistentes.",
+ "Parece copiado de otro documento.",
+ "Renumerar desde 1 y unificar el estilo."],
+
+["MOV-01","Alta","Móvil","Móvil","La caja no se ve mientras usas la calculadora","Home, calculadora",
+ "La caja que crece con el peso queda arriba, fuera de pantalla, y el SVG alternativo está oculto (<code>home3d.css:51</code>).",
+ "Se pierde justo el momento interactivo que diferencia a TerraBox.",
+ "Mostrar la caja SVG (60 a 80 px) junto al precio, o mover la ventana 3D entre los campos y el resultado."],
+["MOV-02","Media","Móvil","Móvil","El home mide 17 pantallas","Home",
+ "13 903 px de alto. Solo la ruta ocupa 3 735 px (<code>.ruta{height:460svh}</code>).",
+ "Pocos llegan al final, donde están el contacto y el cierre.",
+ "Bajar la ruta a ~250svh, unir el cierre con el contacto y dejar 4 prohibidos con un enlace."],
+["MOV-03","Baja","Móvil","Móvil","Casillas y correo pequeños al tacto","Home, Contacto",
+ "Casilla de 22×22 px y el correo como enlace de 235×21 px.",
+ "Cuesta tocarlos con el pulgar.",
+ "Casillas de 28 px y el correo como botón \"Escribir un email\" de 48 px."],
+["MOV-04","Baja","Móvil","Móvil","La barra fija lleva a un formulario que no funciona","Todas las páginas",
+ "La barra \"Regístrate gratis + WhatsApp\" está bien hecha, pero el registro no envía (UX-01).",
+ "Amplifica la frustración.",
+ "Mientras se conecta el portal, que diga \"Abrir casillero por WhatsApp\"."],
+
+["CONF-01","Crítica","Ambos","Confianza / vista del cliente","No hay prueba social y Nosotros tiene marcadores","Todo el sitio · nosotros.html",
+ "No hay reseñas, cifras de clientes ni fotos reales del equipo o la bodega. <code>nosotros.html</code> tiene 7 marcadores <code>[Nombre]</code>, <code>[X] opiniones</code> y <code>[Dirección completa]</code>, y se puede abrir por URL.",
+ "Un casillero le pide al cliente mandar su dinero y su compra a otro país. Sin prueba social pierde frente a competidores con miles de reseñas, y si alguien ve los corchetes, la credibilidad se cae.",
+ "Hasta tener el contenido, devolver 404 o redirigir <code>nosotros.html</code>. Luego publicar 6 reseñas reales de Google, la foto de la fundadora y 3 fotos de la bodega, y añadir en el home una franja \"Lo que dicen quienes ya reciben\" después de \"Lo que pagas\"."],
+["CONF-02","Alta","Ambos","Confianza / vista del cliente","Identidad de empresa poco creíble","Footer, Contacto, legales",
+ "El correo es <code>@gmail.com</code>. En la configuración no hay horario, dirección de bodega ni redes. El único teléfono es +1 y la razón social solo aparece dentro de Términos.",
+ "Un Gmail y la falta de dirección son las primeras señales de \"posible estafa\" para un comprador desconfiado.",
+ "Correo de dominio (hola@terraboxcargo.com), \"TERRA BOX CARGO, LLC · Miami, FL\" en el footer, horario, tiempo de respuesta real e Instagram con cajas reales. Si hay presencia en Colombia, el NIT."],
+["CONF-03","Alta","Ambos","Confianza / vista del cliente","El \"seguro incluido\" cubre US$100 por pérdida total","Hero, Condiciones/Seguro, FAQ",
+ "\"Se responde por US$100 en caso de pérdida de caja… No hay seguro adicional.\" Buscar \"dañado\" en la FAQ da 0 resultados.",
+ "Quien envía un iPhone de US$900 lo descubre tarde, y eso termina en reclamos y malas reseñas.",
+ "En el hero: \"Desde US$30. Incluye cobertura de US$100 por pérdida.\" Añadir a la FAQ qué pasa si llega dañado o si la tienda envía algo equivocado, y valorar un seguro ampliado opcional."],
+["CONF-04","Media","Ambos","Confianza / vista del cliente","Impuestos sin un ejemplo con cifras","Aduana e impuestos",
+ "Explica la regla de los US$200, pero no da porcentajes ni un ejemplo.",
+ "La regla sola no le quita el miedo al cliente.",
+ "Un ejemplo resuelto: \"Tenis de US$250 + flete de US$30 → arancel + IVA ≈ US$X\", con el método que TerraBox valide y un enlace a la DIAN."],
+["CONF-05","Media","Ambos","Confianza / vista del cliente","Fotos de stock presentadas como propias","Nosotros, Casillero virtual, Contacto",
+ "\"Nuestra bodega en Miami\" usa una foto de Unsplash.",
+ "Si el cliente lo nota, la confianza se rompe.",
+ "No presentar stock como propio. Hasta tener fotos reales, usar la bodega 3D de la marca."],
+
+["ENG-01","Alta","Ambos","Engagement","No se ve ninguna imagen al compartir el enlace","Todas las páginas",
+ "No hay <code>og:image</code>, <code>twitter:card</code>, canonical ni JSON-LD, ni tampoco <code>robots.txt</code> ni <code>sitemap.xml</code>.",
+ "En Colombia el sitio se comparte por WhatsApp, y sin imagen el enlace sale como texto plano.",
+ "Añadir una <code>og:image</code> de 1200×630 con la caja \"US$30 · Cero impuestos\" en <code>_src/build.py:522-526</code>, más sitemap y robots."],
+["ENG-02","Media","Ambos","Engagement","No hay forma de dejar un dato","Calculadora, Tarifas",
+ "Todas las rutas terminan en WhatsApp: no se puede guardar la cotización ni pedir un aviso.",
+ "Se pierde a quien todavía no está listo para escribir.",
+ "\"Envíame esta cotización por WhatsApp\" (con peso, valor y precio prellenados) y \"Guárdala por email\"."],
+["ENG-03","Media","Ambos","Engagement","Ningún contenido para volver","tiendas.html",
+ "\"Tiendas recomendadas\" son 10 nombres sin enlaces, logos ni consejos.",
+ "No hay razones para volver ni para compartir.",
+ "Tiendas con logo, enlace y consejos, un calendario de Black Friday y Prime Day con fechas de corte y una guía \"Tu primera compra en Amazon paso a paso\"."],
+
+["EMO-01","Alta","Ambos","Emoción","Ninguna persona en el home","Home",
+ "Transmite orden y eficiencia (cubos, azul, números), no \"alguien cuida tu compra\". El cierre \"En tu puerta\" muestra una casa vacía.",
+ "La emoción decide la primera compra en un servicio de confianza.",
+ "Las propuestas están en la sección 05: gente al final de la ruta, historias, la fundadora, microcopy cálido, acento kraft y unboxing."],
+
+["A11Y-01","Media","Ambos","Accesibilidad / rendimiento","Enlace con contraste 2,02:1","Home, formulario de contacto",
+ "\"Ver política\" en <code>#1a74ab</code> sobre <code>#15369c</code>. La regla de enlaces para fondo claro (<code>v2.css:44</code>) se aplica sobre el azul.",
+ "No cumple WCAG AA (4,5:1) y casi no se lee.",
+ "<code>.s3c a{color:#fff;text-decoration:underline}</code>, o usar el cian <code>#4dd1f3</code> (≈7:1)."],
+["A11Y-02","Baja","Móvil","Accesibilidad / rendimiento","El 3D no se ha probado en un teléfono de gama media","Home",
+ "En un equipo potente da ~165 fps, pero usa sombras PCF y mapas de 2 048 px.",
+ "El teléfono típico del cliente es un Android de gama media.",
+ "Probarlo en un equipo real. Si baja de 30 fps, usar <code>BasicShadowMap</code>, mapas de 512, sin antialias y DPR ≤ 1,25."],
+["A11Y-03","Baja","Ambos","Accesibilidad / rendimiento","Migas pequeñas al tacto","Todas las internas",
+ "\"Inicio\" en las migas mide 37×19 px.",
+ "Cuesta tocarlo en el teléfono.",
+ "<code>padding-block:12px</code> en las migas."]
+];
+const SEVCLS={"Crítica":"s-crit","Alta":"s-high","Media":"s-med","Baja":"s-low"};
+const ORDER=["Confianza / vista del cliente","UX y navegación","Primera impresión","Diseño visual / UI","Espacios","Textos / copy","Móvil","Engagement","Emoción","Accesibilidad / rendimiento"];
+const SEVRANK={"Crítica":0,"Alta":1,"Media":2,"Baja":3};
+const host=document.getElementById('findings');
+ORDER.forEach(area=>{
+  const items=F.filter(f=>f[3]===area).sort((a,b)=>SEVRANK[a[1]]-SEVRANK[b[1]]);
+  if(!items.length) return;
+  const wrap=document.createElement('div');wrap.className='area';wrap.dataset.area=area;
+  wrap.innerHTML=`<h3>${area} <span class="n"></span></h3>`;
+  items.forEach(f=>{
+    const d=document.createElement('details');d.className='finding';d.dataset.sev=f[1];d.dataset.dev=f[2];d.id=f[0].toLowerCase();
+    d.innerHTML=`<summary><span class="id">${f[0]}</span><span class="ttl">${f[4]}<small>${f[5]}</small></span><span class="tags"><span class="chip ${SEVCLS[f[1]]}">${f[1]}</span><span class="chip dev">${f[2]}</span></span></summary>
+    <dl class="fbody"><dt>Qué se ve</dt><dd>${f[6]}</dd><dt>Por qué importa</dt><dd>${f[7]}</dd><dt>Cómo mejorarlo</dt><dd class="fix">${f[8]}</dd></dl>`;
+    wrap.appendChild(d);
+  });
+  host.appendChild(wrap);
+});
+const state={sev:'all',dev:'all'};
+function apply(){
+  let shown=0;
+  document.querySelectorAll('.area').forEach(a=>{
+    let n=0;
+    a.querySelectorAll('.finding').forEach(f=>{
+      const ok=(state.sev==='all'||f.dataset.sev===state.sev)&&(state.dev==='all'||f.dataset.dev===state.dev||f.dataset.dev==='Ambos');
+      f.hidden=!ok; if(ok) n++;
+    });
+    a.hidden=n===0; a.querySelector('.n').textContent=n+(n===1?' hallazgo':' hallazgos'); shown+=n;
+  });
+  let e=document.getElementById('empty');
+  if(!shown){ if(!e){e=document.createElement('p');e.id='empty';e.className='empty';e.textContent='No hay hallazgos con esos filtros.';host.appendChild(e);} e.hidden=false; } else if(e){ e.hidden=true; }
+  document.getElementById('count').textContent=`${shown} de ${F.length}`;
+}
+document.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
+  const g=b.dataset.f; state[g]=b.dataset.v;
+  document.querySelectorAll(`.fbtn[data-f="${g}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  apply();
+}));
+apply();
+// Abrir por defecto los críticos
+document.querySelectorAll('.finding[data-sev="Crítica"]').forEach(d=>d.open=true);
+</script>
