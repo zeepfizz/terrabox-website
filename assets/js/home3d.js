@@ -436,7 +436,7 @@ function start() {
   }
   resize();
   requestAnimationFrame(frame);
-  addEventListener('load', measure);
+  if (document.readyState === 'complete') measure(); else addEventListener('load', measure);
 }
 
 start();
