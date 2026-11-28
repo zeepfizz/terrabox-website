@@ -135,3 +135,15 @@ html:not(.gl) .home3d .caja{grid-template-areas:"in" "stage" "out"}
   #scene3d{transition:none}
   .gl .ruta__step{transition:none;transform:none}
 }
+
+/* ------------------------------------------------ phones: the light home (no 3D scene, see assets/js/home-loader.js) */
+@media (max-width:899.98px){
+  /* only the four most common bans here; the full list is one tap away */
+  html:not(.gl) #prohibidos .tlist li:nth-child(n+5){display:none}
+  /* the hero leads with the calculator, then the account */
+  html:not(.gl) .s3--hero .actions{flex-direction:column;align-items:stretch;gap:12px}
+  html:not(.gl) .s3--hero .actions .link-arrow{order:-1;justify-content:center;background:var(--accent);color:var(--ink);min-height:56px;font-weight:600}
+  html:not(.gl) .s3--hero .actions .btn{justify-content:center}
+  html:not(.gl) .s3--hero .s3__body{padding-block:32px 48px}
+  html:not(.gl) .s3--hero .track{margin-top:32px}
+}
