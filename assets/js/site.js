@@ -293,6 +293,7 @@
 
     function setVal(f, val) {
       v[f.name] = val;
+      if (f.also) v[f.also] = val; // one checkbox can stand for two acceptances (e.g. terms + data consent)
       if (errs[f.name] !== undefined && touched[f.name]) errs[f.name] = validate(f);
       fields.forEach(o => { if (o.showIf && o.showIf.field === f.name) paint(o); });
       paint(f);
