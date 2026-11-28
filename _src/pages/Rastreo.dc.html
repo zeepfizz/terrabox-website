@@ -11,14 +11,14 @@
 </helmet>
 <dc-import name="Site-Header" active="rastreo" wa-page="Rastrear envío"></dc-import>
 <main id="main" tabindex="-1">
-  <section class="phero" aria-labelledby="h1">
+  <section class="phero phero--task" aria-labelledby="h1">
     <div class="wrap phero__grid">
       <nav class="phero__crumb" aria-label="Ruta de navegación"><a href="Inicio.dc.html">Inicio</a> / <span aria-current="page">Rastrear envío</span></nav>
       <h1 id="h1" class="display">Rastrea tu envío.</h1>
       <div class="phero__main">
       <p class="statement">Con tu número de guía, sin iniciar sesión.</p>
       <form id="track-form" class="psearch" novalidate role="search" aria-label="Rastrear envío">
-        <x-import component-from-global-scope="TerraboxCargoDesignSystem_cccd87.Input" id="guia" name="guia" label="Número de guía" placeholder="Tu número de guía" hint="El número aparece en tu correo de despacho o en tu cuenta." autocomplete="off" size="lg"></x-import>
+        <x-import component-from-global-scope="TerraboxCargoDesignSystem_cccd87.Input" id="guia" name="guia" label="Número de guía" placeholder="Ej.: TB-300-0001" hint="El número aparece en tu correo de despacho o en tu cuenta." autocomplete="off" size="lg"></x-import>
         <button type="submit" id="track-btn" class="btn btn--accent">Rastrear</button>
       </form>
       </div>

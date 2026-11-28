@@ -14,7 +14,7 @@
 
   const host = document.querySelector('.lead-form');
   const cfg = JSON.parse(host.dataset.config);
-  cfg.initial = { pais: 'Colombia', ciudad: city || '', whatsapp: '+57 ', uso: p.get('tipo') ? 'Para mi negocio' : '', cotizacion: location.search };
+  cfg.initial = { pais: 'Colombia', ciudad: city || '', whatsapp: '+57 ', cotizacion: location.search };
   host.dataset.config = JSON.stringify(cfg);
 
   host.addEventListener('leadform:success', e => {

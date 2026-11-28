@@ -16,6 +16,9 @@ function start() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { return; }
+  // A context that is already lost (some phones and emulators) would leave a blank scene: keep the plain layout.
+  if (renderer.getContext().isContextLost()) { renderer.dispose(); return; }
+  canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); document.documentElement.classList.remove('gl'); });
   document.documentElement.classList.add('gl');
 
   const small = () => innerWidth < 900;
@@ -241,7 +244,7 @@ function start() {
   const priceBoxes = [
     [TB.money(CO.courier.min), 'hasta ' + Math.floor(CO.courier.min / CO.courier.perLb) + ' libras', 0.74, -2.2],
     ['+' + TB.money(CO.courier.perLb), 'cada libra adicional', 1, -0.1],
-    [TB.money(TB.pricing.taxFreeUpTo), 'declarado sin impuestos', 1.24, 2.5]
+    ['0 %', 'impuestos hasta ' + TB.money(TB.pricing.taxFreeUpTo), 1.24, 2.5]
   ].map(([a, b, s, dx]) => {
     const bx = makeBox((g, w, h) => {
       drawWordmark(g, w * 0.06, h * 0.2, h * 0.13);
