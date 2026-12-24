@@ -281,6 +281,8 @@ textarea.lf-control{height:auto;min-height:160px;padding:14px 16px;font-size:var
 .caja__price{font-size:var(--fs-heading);font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-bottom:8px}
 .caja__tax{font-weight:600}
 .caja__tax.is-warn{color:#8a4b00}
+.caja__heavy{max-width:44ch}
+.caja__heavy a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
 .caja__out .btn{margin-top:12px}
 .caja__out .small{color:var(--ink-soft)}
 
@@ -439,8 +441,6 @@ textarea.lf-control{height:auto;min-height:160px;padding:14px 16px;font-size:var
 .seq--tight li{display:block}
 .seq--tight h3{font-size:var(--fs-body);letter-spacing:0;line-height:1.4;margin-bottom:4px}
 
-/* route with four stops */
-@media (min-width:1024px){.route--4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* split: a non-photo object on the right (a label, a placeholder) */
 .split__side{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:16px}

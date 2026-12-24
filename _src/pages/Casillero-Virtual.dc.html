@@ -38,12 +38,12 @@
         <h2 id="pasos-h" class="heading rv">Compras allá, lo recibes aquí.</h2>
         <p class="statement rv">Recibimos tus paquetes, los fotografiamos y te los llevamos a Colombia.</p>
       </div>
-      <ol class="route route--4">
+      <ol class="route">
         <sc-for list="{{ steps }}" as="s">
           <li class="route__stop rv">
             <img src="assets/img/photos/{{ s.img }}-800.webp" width="{{ s.w }}" height="{{ s.h }}" alt="{{ s.alt }}" loading="lazy" decoding="async">
             <h3>{{ s.t }}</h3>
-            <p>{{ s.d }}</p>
+            <p>{{ s.d }} {{ s.more }}</p>
           </li>
         </sc-for>
       </ol>
@@ -124,12 +124,7 @@
 <script type="application/json" data-page>
 {
  "waHref": {"$wa": "Hola, vengo de la página Cómo funciona"},
- "steps": [
-  {"img": "compra-portatil", "w": 800, "h": 533, "alt": "Una persona compra en línea desde su portátil con una tarjeta en la mano", "t": "Abre", "d": "Te registras gratis y recibes tu dirección en Miami."},
-  {"img": "compra-online", "w": 800, "h": 450, "alt": "Un hombre paga una compra en línea", "t": "Compra", "d": "Usas tu dirección TerraBox al pagar en cualquier tienda de Estados Unidos."},
-  {"img": "bodega-equipo", "w": 800, "h": 533, "alt": "Personas caminando por un pasillo de una bodega de paquetes", "t": "Recibimos y consolidamos", "d": "Fotografiamos cada paquete, lo agrupamos con tus otras compras y te enviamos la cotización."},
-  {"img": "caja-puerta", "w": 800, "h": 533, "alt": "Una caja de cartón junto a la puerta de una casa", "t": "Recíbelo", "d": "Apruebas, pagas en línea y sigues tu envío hasta tu puerta."}
- ],
+ "steps": {"$data": "pasos"},
  "faqs": [
   {"id": "formato-direccion", "q": "¿Cómo escribo la dirección en la tienda?", "a": "Tu nombre con tu número de casillero (por ejemplo, TB-300) y la dirección en Miami que te enviamos al registrarte.", "href": "Tiendas.dc.html", "linkLabel": "Ver el paso a paso"},
   {"id": "almacenamiento", "q": "¿Cuánto tiempo guardan mis paquetes?", "a": "30 días sin costo desde que llegan a la bodega. Después cobramos US$1 por día.", "href": "#incluye", "linkLabel": "Ver qué incluye la tarifa"},

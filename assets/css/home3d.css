@@ -23,6 +23,8 @@
 .home3d :where(p,dd,li) > a:where(:not(.btn):not(.link-arrow)){color:var(--accent)}
 .home3d :where(p,dd,li) > a:where(:not(.btn):not(.link-arrow)):hover{color:#fff}
 
+.home3d .cookie p > a:not(.btn):not(.link-arrow){color:var(--action)}
+
 /* ------------------------------------------------ scene sections */
 .s3{position:relative;min-height:100vh;display:flex;align-items:center;padding-block:clamp(96px,14vh,168px)}
 .s3__body{width:100%}
