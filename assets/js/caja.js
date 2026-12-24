@@ -22,7 +22,7 @@
     const dSel = form.querySelector('[name="destino"]'), tSel = form.querySelector('[name="tipo"]');
     const stage = form.querySelector('.caja__stage'), box = form.querySelector('.caja__box');
     const $ = k => form.querySelector('[data-caja="' + k + '"]');
-    const out = { price: $('price'), billed: $('billed'), tax: $('tax'), lPrice: $('l-price'), lLb: $('l-lb'), lTax: $('l-tax') };
+    const out = { price: $('price'), billed: $('billed'), tax: $('tax'), lPrice: $('l-price'), lLb: $('l-lb'), lTax: $('l-tax'), heavy: $('heavy'), wa: $('wa') };
 
     const p = new URLSearchParams(location.search);
     if (p.get('peso')) wIn.value = p.get('peso');
@@ -53,7 +53,7 @@
     }
     function blank(msg, isError) {
       form.classList.toggle('is-error', !!isError);
-      out.price.textContent = '—'; out.billed.textContent = msg; out.tax.hidden = true;
+      out.price.textContent = '—'; out.billed.textContent = msg; out.tax.hidden = true; out.heavy.hidden = true; out.wa.hidden = true;
       out.lPrice.textContent = 'US$—'; out.lLb.textContent = '— lb'; out.lTax.textContent = '';
       setBox('m', 0.8);
     }
@@ -88,7 +88,13 @@
         out.tax.classList.toggle('is-warn', !q.taxFree);
         out.tax.textContent = q.taxFree ? 'Cero pago de impuestos.' : 'Paga impuestos adicionales (arancel e IVA).';
       }
+      out.heavy.hidden = !(P.heavyLb && q.billedLb > P.heavyLb);
+      out.wa.hidden = false;
+      out.wa.href = TB.wa('Hola, quiero enviar una caja de ' + lb(w) + ' a ' + P.destinations[dSel.value].name + '.' +
+        (vIn.value.trim() && num(vIn.value) >= 0 ? ' Valor declarado: ' + TB.money(num(vIn.value)) + '.' : '') +
+        ' La calculadora de la web me da ' + money + '. ¿Me la confirman?');
       out.lPrice.textContent = money;
+      out.lPrice.style.fontSize = Math.min(58, Math.floor(270 / money.length)) + 'px'; // US$450 and up still fit the label
       out.lLb.textContent = lb(q.billedLb);
       out.lTax.textContent = q.taxFree === null ? '' : (q.taxFree ? 'Cero impuestos' : 'Paga impuestos');
       const s = size(q.billedLb);

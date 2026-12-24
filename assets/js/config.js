@@ -24,6 +24,7 @@ window.TB = window.TB || {
   pricing: {
     minLb: 1,
     roundUp: true,       // 4,2 lb is charged as 5 lb
+    heavyLb: 110,        // above this (50 kg) the calculator also suggests a cargo quote
     volDivisor: 166,     // volumetric weight = L × A × H (in) / 166; the larger of real and volumetric is charged
     taxFreeUpTo: 200,    // Colombia: declared value per box with no import taxes
     lossCoverage: 100,   // Colombia: paid per box in case of loss
