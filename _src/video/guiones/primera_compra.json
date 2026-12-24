@@ -1,0 +1,36 @@
+{
+ "titulo": "Tu primera compra",
+ "modelo": "alibaba/wan-3.0",
+ "resolucion": "480p",
+ "formato": "16:9",
+ "estilo": "Warm premium stylized 3D animation, soft natural materials, gentle daylight, realistic proportions, restrained natural gestures. Treat the supplied frames as layout and colour guides and add fine material detail. Keep the TB-300 label legible and unchanged. No brand names, no extra text, no barcodes, no logos.",
+ "planos": [
+  {
+   "id": "P1_compra",
+   "segundos": 3,
+   "inicio": "../frames/P1_compra_inicio.jpg",
+   "fin": "../frames/P1_compra_fin.jpg",
+   "prompt": "Morning at a small home desk in Bogotá. Keep the exact layout of the frames: open laptop, plant, blue mug. The shipping form fills in on the laptop screen exactly as in the last frame. A young Colombian woman's hands rest on the keyboard, then relax. Very slow push-in. Warm window light."
+  },
+  {
+   "id": "P2_miami",
+   "segundos": 3,
+   "inicio": "../frames/P2_miami_inicio.jpg",
+   "fin": "../frames/P2_miami_fin.jpg",
+   "prompt": "Bright, tidy parcel warehouse in Miami. Three small parcels of different sizes are lowered into the open kraft carton by a worker's careful hands, and the flaps close, matching the last frame: cyan tape on top, white TB-300 label on the front. Slow push-in. Shelves of parcels stay still in the background."
+  },
+  {
+   "id": "P3_vuelo",
+   "segundos": 3,
+   "inicio": "../frames/P3_vuelo_inicio.jpg",
+   "fin": "../frames/P3_vuelo_fin.jpg",
+   "prompt": "An unmarked white cargo aircraft with a plain cyan tail glides above soft clouds toward the south, late afternoon light. Smooth, calm tracking shot. No logos, no lettering, no flags."
+  },
+  {
+   "id": "P4_puerta",
+   "segundos": 3,
+   "inicio": "../frames/P4_puerta_inicio.jpg",
+   "prompt": "A brick house in Colombia with a turquoise door and pink bougainvillea in clay pots. The kraft carton with cyan tape and TB-300 label waits on the step. The door opens inward and warm light falls over the box; a young woman in a cream sweater appears in the doorway, sees the box and smiles. Slow push-in."
+  }
+ ]
+}
