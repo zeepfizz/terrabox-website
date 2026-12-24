@@ -94,6 +94,15 @@ html:not(.gl) .home3d .caja{grid-template-areas:"in" "stage" "out"}
 .home3d .tlist strong{color:var(--accent)}
 .s3 .after{margin-top:0}
 
+/* the film: a warm, opaque pause between two scenes */
+.film{position:relative;background:#f3e6d6;color:var(--ink);padding-block:var(--sy)}
+.film__grid{display:grid;gap:clamp(28px,4vw,64px);align-items:center}
+.film__text{display:flex;flex-direction:column;gap:20px}
+.film .heading{max-width:16ch}
+.film__video{display:block;width:100%;height:auto;aspect-ratio:16 / 9;background:#3b2a1d}
+.home3d .film :focus-visible,.home3d .film__video:focus-visible{outline-color:var(--ink)}
+@media (min-width:900px){.film__grid{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
+
 /* contact: opaque again, the scene ends above it */
 .s3c{position:relative;background:var(--field);padding-block:var(--sy)}
 .s3c .contact{grid-template-columns:repeat(2,minmax(0,1fr))}
